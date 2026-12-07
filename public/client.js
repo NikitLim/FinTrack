@@ -248,11 +248,13 @@ function budgetForm(b) {
 }
 $('credentials').onsubmit = event => {
   event.preventDefault();
-  handle(event.submitter,async ()=>openDashboard(await api(event.submitter.value,'POST',Object.fromEntries(new FormData(event.currentTarget)))));
+  const submitter = event.submitter ?? event.currentTarget.querySelector('button');
+  handle(submitter,async ()=>openDashboard(await api(submitter.value,'POST',Object.fromEntries(new FormData(event.currentTarget)))));
 };
 $('filters').onsubmit = event => {
   event.preventDefault();
-  handle(event.submitter,()=>refresh(new URLSearchParams(new FormData(event.currentTarget))));
+  const submitter = event.submitter ?? event.currentTarget.querySelector('button');
+  handle(submitter,()=>refresh(new URLSearchParams(new FormData(event.currentTarget))));
 };
 $('clear').onclick = () => handle($('clear'),()=>{ $('filters').reset(); return refresh(new URLSearchParams()); });
 $('month').onchange = () => handle($('month'),()=>refresh());
