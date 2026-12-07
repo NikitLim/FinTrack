@@ -1,0 +1,5 @@
+Проверка стенда Docker Compose, 07.12.2026
+Проект fintrack-assignment. Шлюз опубликован на 127.0.0.1:3149.
+Запущены отдельные контейнеры gateway, auth, finance и mongo.
+POST /api/register через опубликованный порт: 201.
+POST /graphql с cookie созданного пользователя: balance=0, 1 счет и 4 категории.
