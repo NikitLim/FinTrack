@@ -74,7 +74,18 @@ async function refresh(filters = activeFilters) {
   const number = ++overviewRequest;
   const query = new URLSearchParams(filters);
   query.set('month',$('month').value || localDay().slice(0,7));
-  const result = await api('overview?' + query);
+  const selection = 'query Overview($filters: Filters){ overview(filters:$filters){ month balance totals{income expense} accounts{id name initial balance} categories{id name kind} rows{id account category kind amount day note accountName categoryName} budgets{month category name amount spent} groups{name amount} } }';
+  const response = await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:selection,variables:{filters:Object.fromEntries(query)}})});
+  const payload = await response.json();
+  if (!response.ok || payload.errors) {
+    throw Object.assign(new Error(payload.error || payload.errors?.[0]?.message || 'Ошибка чтения'),{status:response.status});
+  }
+  const result = payload.data.overview;
+  for (const list of [result.accounts,result.categories,result.rows,result.budgets]) {
+    for (const row of list) for (const key of ['id','account','category']) if (key in row) row[key]=Number(row[key]);
+  }
+  result.breakdown=result.groups.map(group=>[group.name,group.amount]);
   if (number !== overviewRequest) return;
   activeFilters = new URLSearchParams(filters);
   data = result;

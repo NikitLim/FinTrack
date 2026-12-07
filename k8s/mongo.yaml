@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ft-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ft-mongo}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ft-mongo}}
+  template:
+    metadata: {labels: {app: ft-mongo}}
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:8
+          ports: [{containerPort: 27017}]
+          volumeMounts: [{name: db, mountPath: /data/db}]
+      volumes:
+        - name: db
+          persistentVolumeClaim: {claimName: ft-data}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ft-mongo}
+spec:
+  selector: {app: ft-mongo}
+  ports: [{port: 27017,targetPort: 27017}]
+

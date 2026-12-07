@@ -1,1 +1,1 @@
-{"name":"fintrack","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24.11"},"scripts":{"start":"node server.mjs","test":"node --test"}}
+{"name":"fintrack","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24.11"},"scripts":{"start":"node start.mjs","test":"node --test test/api.test.mjs"},"dependencies":{"graphql":"^16.15.0","mongodb":"^6.22.0"}}

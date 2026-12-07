@@ -1,26 +1,10 @@
-import { test, before, after } from 'node:test';
+import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { performance } from 'node:perf_hooks';
-import { createApp } from '../server.mjs';
-
-let server, base, directory, database;
-const secrets = {email:'test@example.test', password:'password-test-01'};
-let session, other, item, account, food, salary;
-async function start() {
-  server = createApp(database);
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  base = 'http://127.0.0.1:' + server.address().port;
-}
-async function stop() {
-  const close = once(server,'close');
-  server.close();
-  await close;
-}
+import {testStack,clean} from '../test-support.mjs';
+let stack,base,session,other,item,account,food,salary;
+const secrets={email:'test@example.test',password:'password-test-01'};
+async function start(){stack=await testStack();base=stack.url;}
+async function stop(){await stack.close();}
 async function call(path, status, cookie, method = 'GET', value) {
   const headers = {};
   if (cookie) headers.Cookie = cookie;
@@ -33,12 +17,8 @@ async function call(path, status, cookie, method = 'GET', value) {
 const overview = (cookie = session, suffix = '') => call('/api/overview'+suffix,200,cookie).then(r=>r.data);
 const expense = (overrides = {}) => ({account,category:food,kind:'expense',amount:1234,day:'2026-12-05',note:'Покупка',...overrides});
 
-before(async ()=>{
-  directory = await mkdtemp(join(tmpdir(),'fintrack-'));
-  database = join(directory,'test.db');
-  await start();
-});
-after(async ()=>{ await stop(); await rm(directory,{force:true,recursive:true}); });
+before(start);
+after(async ()=>{ await stop(); await clean(); });
 
 test('T01 — клиент, закрытый API, регистрация и cookie',async ()=>{
   const page = await fetch(base+'/');
@@ -143,4 +123,5 @@ test('T09 — локальный замер p95 (1 клиент, 300 опера�
   t.diagnostic('p95 = ' + p95.toFixed(2) + ' ms');
   assert.ok(p95 < 2000, 'Локальный p95 должен быть меньше 2000 мс');
 });
+
 

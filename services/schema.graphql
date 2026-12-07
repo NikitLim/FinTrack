@@ -1,0 +1,10 @@
+type Account { id: ID!, name: String!, initial: Float!, balance: Float! }
+type Category { id: ID!, name: String!, kind: String! }
+type Operation { id: ID!, account: ID!, category: ID!, kind: String!, day: String!, amount: Float!, note: String!, accountName: String!, categoryName: String! }
+type Budget { month: String!, category: ID!, name: String!, amount: Float!, spent: Float! }
+type Totals { income: Float!, expense: Float! }
+type Group { name: String!, amount: Float! }
+type Overview { rows: [Operation!]!, accounts: [Account!]!, categories: [Category!]!, budgets: [Budget!]!, month: String!, balance: Float!, totals: Totals!, groups: [Group!]! }
+input Filters { from: String, to: String, account: ID, category: ID, kind: String, month: String }
+type Query { overview(filters: Filters): Overview! }
+

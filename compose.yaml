@@ -1,9 +1,38 @@
+x-service: &service
+  build: .
+  image: fintrack:assignment
+  restart: on-failure
+  environment: &env
+    HOST: 0.0.0.0
+    MONGO_URL: mongodb://mongo:27017
+    SERVICE_KEY: ${SERVICE_KEY:?Set SERVICE_KEY to a random secret}
 services:
-  fintrack:
-    build: .
-    ports:
-      - "127.0.0.1:3000:3000"
-    volumes:
-      - finance:/app/data
+  mongo:
+    image: mongo:8
+    volumes: [finance:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  auth:
+    <<: *service
+    command: [services/run.mjs, auth]
+    depends_on:
+      mongo: {condition: service_healthy}
+  finance:
+    <<: *service
+    command: [services/run.mjs, finance]
+    depends_on:
+      mongo: {condition: service_healthy}
+  gateway:
+    <<: *service
+    environment:
+      <<: *env
+      AUTH_URL: http://auth:3101
+      FINANCE_URL: http://finance:3102
+    command: [services/run.mjs, gateway]
+    ports: ["127.0.0.1:${FT_PORT:-3000}:3000"]
+    depends_on: [auth, finance]
 volumes:
   finance:

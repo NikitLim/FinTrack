@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ft-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ft-gateway}
+  template:
+    metadata:
+      labels: {app: ft-gateway}
+    spec:
+      containers:
+        - name: gateway
+          image: fintrack:assignment
+          imagePullPolicy: IfNotPresent
+          args: [services/run.mjs, gateway]
+          ports: [{containerPort: 3000}]
+          readinessProbe:
+            httpGet: {path: /health, port: 3000}
+          env:
+            - {name: HOST, value: "0.0.0.0"}
+            - {name: MONGO_URL, value: "mongodb://ft-mongo:27017"}
+            - {name: AUTH_URL, value: "http://ft-auth:3101"}
+            - {name: FINANCE_URL, value: "http://ft-finance:3102"}
+            - name: SERVICE_KEY
+              valueFrom:
+                secretKeyRef: {name: fintrack-internal, key: key}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ft-gateway}
+spec:
+  selector: {app: ft-gateway}
+  ports: [{port: 3000, targetPort: 3000}]
+
