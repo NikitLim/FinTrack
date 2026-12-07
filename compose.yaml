@@ -1,0 +1,9 @@
+services:
+  fintrack:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - finance:/app/data
+volumes:
+  finance:
